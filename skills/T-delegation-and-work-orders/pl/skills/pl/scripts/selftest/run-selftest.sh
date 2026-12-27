@@ -234,6 +234,21 @@ if [[ "$status" -ne 3 ]] || ! grep -Fxq '  evil.md' "$test_dir/stdout"; then
     exit 1
 fi
 
+quote_repo="$test_dir/quote-repo"
+mkdir -p "$quote_repo/docs"
+git -C "$quote_repo" init -q
+printf 'x\n' > "$quote_repo/docs/a\"b.md"
+git -C "$quote_repo" add -A
+git -C "$quote_repo" -c user.name=t -c user.email=t@example.com commit -qm 'add quoted filename'
+status=0
+bash "$selftest_dir/../fence-check.sh" --repo "$quote_repo" --commit HEAD --fence "$test_dir/docs.fence" \
+    >"$test_dir/stdout" 2>"$test_dir/stderr" || status=$?
+if [[ "$status" -ne 0 ]] || ! grep -q '^PASS:' "$test_dir/stdout"; then
+    printf 'fence-check.sh --commit: a quoted filename inside the fence was rejected, got exit %s\n' "$status" >&2
+    cat -- "$test_dir/stdout" "$test_dir/stderr" >&2
+    exit 1
+fi
+
 mkdir -p "$test_dir/not a repo"
 status=0
 bash "$selftest_dir/../fence-check.sh" --repo "$test_dir/not a repo" --worktree --fence "$test_dir/docs.fence" \
