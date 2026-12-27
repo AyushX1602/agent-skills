@@ -43,6 +43,8 @@ die() {
     exit "$code"
 }
 
+[[ "$STALE_DAYS" =~ ^[0-9]+$ ]] || die 64 "TODO_STALE_DAYS must be a non-negative integer, got '$STALE_DAYS'" 
+
 usage() {
     cat <<'USAGE'
 usage: todo.sh <command> [--repo <dir>] ...
